@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSS - Etapa Definir: Justificación Financiera y Línea Base</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container { position: relative; width: 100%; height: 320px; }
+        .chart-container-tall { position: relative; width: 100%; height: 380px; }
+        .main-gradient { background: linear-gradient(135deg, #191970 0%, #008080 100%); }
+        /* Transición para el panel lateral del simulador */
+        #simuladorPanel { transition: transform 0.3s ease-in-out; }
+        .translate-x-full { transform: translateX(100%); }
+        .translate-x-0 { transform: translateX(0); }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans overflow-x-hidden">
+
+    <!-- Encabezado Principal -->
+    <header class="main-gradient text-white py-8 px-6 shadow-xl border-b-4 border-yellow-400">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
+            <div class="text-center md:text-left mb-4 md:mb-0">
+                <span class="bg-yellow-400 text-indigo-950 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Fase DEFINIR</span>
+                <h1 class="text-2xl font-extrabold mt-2 text-white">Reducción de Mermas de Materia Prima en Plantas Tercerizadas</h1>
+                <p class="text-teal-100 text-sm mt-1 max-w-2xl font-medium">
+                    Proyecto Lean Six Sigma | Análisis de 20,000 TM de Arveja a Granel
+                </p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/20 text-center shadow-inner">
+                <span class="text-xs text-yellow-300 block uppercase font-semibold">Sponsor del Proyecto</span>
+                <span class="text-base font-bold block text-white">Gabriela Peñalver</span>
+                <span class="text-[10px] text-gray-200 block italic">Líder: Rogelio (Gerente Logística)</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto py-8 px-4 space-y-12">
+
+        <!-- 1. PUNTO DE PARTIDA: EL DOLOR ACTUAL -->
+        <section>
+            <div class="mb-6 border-b-2 border-gray-200 pb-2 flex items-center gap-2">
+                <span class="bg-red-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">1</span>
+                <h2 class="text-2xl font-black text-indigo-950">Punto de Partida (Current Baseline)</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- KPI: Mermas (NUEVO ESTILO HOMOLOGADO CON GRÁFICA LATERAL) -->
+                <div class="bg-white rounded-2xl shadow-lg p-6 border-l-8 border-teal-500 flex flex-row items-center justify-between">
+                    <div class="pr-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Brecha de Mermas</span>
+                        <div class="text-4xl font-black text-indigo-950 mt-2">8.7%<span class="text-lg font-normal text-gray-500"> vs 3.7%</span></div>
+                        <p class="text-xs text-gray-600 mt-3 leading-relaxed">Desperdicio ineficiente vs. porcentaje objetivo.</p>
+                    </div>
+                    <div class="relative w-24 h-24 flex-shrink-0">
+                        <canvas id="mermasBaselineChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- KPI: Variación Peso -->
+                <div class="bg-white rounded-2xl shadow-lg p-6 border-l-8 border-red-500 flex flex-col justify-center">
+                    <span class="text-xs font-bold uppercase tracking-wider text-red-500">Variación de Peso por Paquete</span>
+                    <div class="text-4xl font-black text-indigo-950 mt-2">&plusmn;10<span class="text-lg font-normal text-gray-500"> gramos</span></div>
+                    <p class="text-xs text-gray-600 mt-3 leading-relaxed">
+                        Causa directa de reclamos. Cientos de bolsas caen fuera de los límites de cliente (LSL = 975g / USL = 985g).
+                    </p>
+                </div>
+                
+                <!-- KPI: Devoluciones -->
+                <div class="bg-white rounded-2xl shadow-lg p-6 border-l-8 border-orange-500 flex flex-col justify-center">
+                    <span class="text-xs font-bold uppercase tracking-wider text-orange-600">Pérdida Actual por Devoluciones</span>
+                    <div class="text-4xl font-black text-indigo-950 mt-2">$5,200<span class="text-lg font-normal text-gray-500"> /mes</span></div>
+                    <p class="text-xs text-gray-600 mt-3 leading-relaxed">
+                        Promedio de 4 fletes de retorno pagados ($1,300 c/u) debido a lotes rechazados por calidad.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. OBJETIVOS DEL PROYECTO (LAS "Y") -->
+        <section>
+            <div class="mb-6 border-b-2 border-gray-200 pb-2 flex items-center gap-2">
+                <span class="bg-teal-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">2</span>
+                <h2 class="text-2xl font-black text-indigo-950">Objetivos del Proyecto y Métricas Críticas (Las "Y")</h2>
+            </div>
+
+            <!-- Y1: Estandarización de Mermas -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 mb-8">
+                <div class="flex flex-col md:flex-row justify-between md:items-end mb-6">
+                    <div class="max-w-2xl">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="bg-teal-100 text-teal-800 font-bold px-2 py-0.5 rounded text-xs">Objetivo Y₁</span>
+                            <h3 class="text-xl font-extrabold text-indigo-950">Estandarizar Mermas al 3.7%</h3>
+                        </div>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-3">
+                            <strong>Métrica:</strong> Pérdida financiera por tonelada degradada. <br>
+                            <strong>Explicación:</strong> Actualmente la merma (subproducto vendido a $200/TM) genera una pérdida de $460/TM, y el descarte fijo del 1.8% pierde $660/TM. Se busca reducir el porcentaje de subproducto en todas las plantas al 3.7% máximo.
+                        </p>
+                        <!-- FÓRMULA Y1 -->
+                        <div class="bg-gray-50 border border-gray-200 p-3 rounded-lg font-mono text-xs text-indigo-900 inline-block">
+                            <span class="font-bold text-gray-500 mr-2">Fórmula:</span> Y₁ = (TM_Subproducto &times; $460) + (TM_Descarte &times; $660)
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container-tall">
+                    <canvas id="y1MermaChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Y2 y Y3 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Y2: Campana de Gauss -->
+                <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 flex flex-col">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="bg-teal-100 text-teal-800 font-bold px-2 py-0.5 rounded text-xs">Objetivo Y₂</span>
+                        <h3 class="text-lg font-extrabold text-indigo-950">Reducir Variación de Peso</h3>
+                    </div>
+                    <p class="text-xs text-gray-600 mb-3">
+                        <strong>Métrica:</strong> Dispersión en gramos por paquete. Pasar de &plusmn;10g a &plusmn;4g para encajar en los límites del cliente (LSL=975g, USL=985g).
+                    </p>
+                    <!-- FÓRMULA Y2 -->
+                    <div class="bg-gray-50 border border-gray-200 p-2.5 rounded-lg font-mono text-[11px] text-indigo-900 mb-4 inline-block">
+                        <span class="font-bold text-gray-500 mr-1">Fórmula:</span> Y₂ = Desviación Estándar (&sigma;) del peso del empaque
+                    </div>
+
+                    <div class="flex-grow relative w-full h-48">
+                        <canvas id="y2GaussChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Y3: Cero Devoluciones -->
+                <div class="bg-indigo-950 text-white rounded-2xl shadow-lg p-6 border border-indigo-900 flex flex-col justify-center relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10">
+                        <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 14a6 6 0 110-12 6 6 0 010 12zm0-9a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z"/></svg>
+                    </div>
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="bg-yellow-400 text-indigo-950 font-black px-2 py-0.5 rounded text-xs">Objetivo Y₃</span>
+                            <h3 class="text-xl font-extrabold text-yellow-400">Erradicar Devoluciones (COPQ)</h3>
+                        </div>
+                        <p class="text-sm text-gray-300 mb-3 leading-relaxed">
+                            <strong>Métrica:</strong> Gasto mensual en fletes de retorno. Al mejorar Y₁ y Y₂, se elimina la causa raíz de los rechazos logísticos.
+                        </p>
+                        <!-- FÓRMULA Y3 -->
+                        <div class="bg-indigo-900/60 border border-indigo-700 p-2.5 rounded-lg font-mono text-[11px] text-teal-300 mb-6 inline-block">
+                            <span class="font-bold text-indigo-400 mr-1">Fórmula:</span> Y₃ = &sum; (Fletes Rechazados &times; $1,300)
+                        </div>
+                        
+                        <div class="flex items-center justify-center gap-6">
+                            <div class="text-center bg-red-500/20 border border-red-500/50 p-4 rounded-xl">
+                                <span class="block text-xs uppercase font-bold text-red-300 mb-1">Pérdida Actual</span>
+                                <span class="block text-3xl font-black text-white">$5,200</span>
+                            </div>
+                            <div class="text-gray-400">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                            </div>
+                            <div class="text-center bg-teal-500/20 border border-teal-500/50 p-4 rounded-xl">
+                                <span class="block text-xs uppercase font-bold text-teal-300 mb-1">Meta Proyecto</span>
+                                <span class="block text-3xl font-black text-yellow-400">$0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. MARCO DE CONTROL (SIPOC & CTQ) -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- CTQ -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 flex flex-col">
+                <h3 class="text-lg font-bold text-indigo-950 mb-3 border-b pb-2">Matriz CTQ (Critical to Quality)</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-600 uppercase tracking-wider">
+                                <th class="p-2 font-bold">Voz</th>
+                                <th class="p-2 font-bold">Necesidad</th>
+                                <th class="p-2 font-bold">Métrica (Y)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr>
+                                <td class="p-2 font-bold text-indigo-900">VOC</td>
+                                <td class="p-2">Producto limpio, sin granos rotos</td>
+                                <td class="p-2 text-orange-700 font-semibold">% partidos (&lt; 5.0%)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold text-indigo-900">VOC</td>
+                                <td class="p-2">Cumplimiento del peso neto</td>
+                                <td class="p-2 text-orange-700 font-semibold">Variación (&plusmn;4g)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold text-teal-900">VOB</td>
+                                <td class="p-2">Optimizar rendimiento MP</td>
+                                <td class="p-2 text-teal-700 font-semibold">Merma (&le; 3.7%)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold text-teal-900">VOB</td>
+                                <td class="p-2">Evitar fletes innecesarios</td>
+                                <td class="p-2 text-teal-700 font-semibold">Fletes devueltos ($0)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SIPOC -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                <h3 class="text-lg font-bold text-indigo-950 mb-3 border-b pb-2">Mapa SIPOC (Fronteras)</h3>
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="bg-indigo-50 border border-indigo-100 p-2 rounded-lg">
+                        <span class="font-bold text-indigo-900 block mb-1">S (Suppliers)</span>
+                        <ul class="list-disc pl-4 text-[10px] text-gray-600 space-y-0.5">
+                            <li>Importadores de granos.</li>
+                            <li>Transportistas puerto-planta.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-teal-50 border border-teal-100 p-2 rounded-lg">
+                        <span class="font-bold text-teal-900 block mb-1">I (Inputs)</span>
+                        <ul class="list-disc pl-4 text-[10px] text-gray-600 space-y-0.5">
+                            <li>Arvejas importadas a granel.</li>
+                            <li>Pesajes de romana.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-orange-50 border border-orange-100 p-2 rounded-lg">
+                        <span class="font-bold text-orange-900 block mb-1">O (Outputs)</span>
+                        <ul class="list-disc pl-4 text-[10px] text-gray-600 space-y-0.5">
+                            <li>PT Consumo Humano (980g).</li>
+                            <li>Subproducto / Descarte.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-yellow-50 border border-yellow-200 p-2 rounded-lg">
+                        <span class="font-bold text-yellow-900 block mb-1">C (Customers)</span>
+                        <ul class="list-disc pl-4 text-[10px] text-gray-600 space-y-0.5">
+                            <li>Clientes B2B.</li>
+                            <li>Dpto. Finanzas.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Botón Flotante para Simulador -->
+    <button onclick="toggleSimulador()" class="fixed top-1/2 right-0 transform -translate-y-1/2 bg-indigo-950 text-yellow-400 font-bold py-3 px-2 rounded-l-xl shadow-2xl border-y border-l border-yellow-400 hover:pr-4 transition-all z-40 flex flex-col items-center">
+        <span class="text-xl mb-1">⚙️</span>
+        <span class="text-[10px] uppercase tracking-widest" style="writing-mode: vertical-rl; text-orientation: mixed;">Simulador</span>
+    </button>
+
+    <!-- PANEL LATERAL: SIMULADOR (Oculto por defecto) -->
+    <div id="simuladorPanel" class="fixed top-0 right-0 h-full w-full sm:w-96 bg-white shadow-2xl z-50 translate-x-full border-l border-gray-200 flex flex-col">
+        <div class="bg-indigo-950 p-4 flex justify-between items-center text-white">
+            <h3 class="font-bold text-lg">Simulador de Impacto</h3>
+            <button onclick="toggleSimulador()" class="text-gray-400 hover:text-white font-bold text-xl">&times;</button>
+        </div>
+        <div class="p-6 overflow-y-auto flex-grow bg-gray-50">
+            <p class="text-xs text-gray-500 mb-6">Ajusta los volúmenes para ver el COPQ en tiempo real. Configurado por defecto para evaluar impacto base.</p>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-indigo-950 uppercase mb-1">Toneladas Degradadas/mes:</label>
+                    <input type="number" id="inputTM" value="110" oninput="calculateCOPQ()" class="w-full bg-white border border-gray-300 text-indigo-950 font-bold rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-indigo-950 uppercase mb-1">Fletes Devueltos/mes:</label>
+                    <input type="number" id="inputFletes" value="4" oninput="calculateCOPQ()" class="w-full bg-white border border-gray-300 text-indigo-950 font-bold rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500">
+                </div>
+            </div>
+
+            <div class="mt-6 space-y-3 text-xs bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                <div class="flex justify-between border-b pb-2">
+                    <span class="text-gray-500">Pérdida Inv. ($400xTM):</span>
+                    <span id="lossContable" class="font-bold text-red-600">$44,000</span>
+                </div>
+                <div class="flex justify-between border-b pb-2">
+                    <span class="text-gray-500">Utilidad ($290xTM):</span>
+                    <span id="lossUtilidad" class="font-bold text-red-600">$31,900</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Fletes ($1,300xc/u):</span>
+                    <span id="lossFletes" class="font-bold text-red-600">$5,200</span>
+                </div>
+            </div>
+
+            <div class="mt-6 text-center bg-teal-800 rounded-xl p-6 shadow-inner text-white">
+                <span class="text-[10px] uppercase text-teal-200 font-bold tracking-wider">COPQ Total Mensual</span>
+                <span id="totalLoss" class="text-3xl font-black block my-1">$81,100</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay oscuro fondo simulador -->
+    <div id="overlay" onclick="toggleSimulador()" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden backdrop-blur-sm transition-opacity"></div>
+
+    <script>
+        // -- FUNCIONES DEL PANEL LATERAL --
+        function toggleSimulador() {
+            const panel = document.getElementById('simuladorPanel');
+            const overlay = document.getElementById('overlay');
+            if (panel.classList.contains('translate-x-full')) {
+                panel.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                panel.classList.add('translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function calculateCOPQ() {
+            const tm = parseFloat(document.getElementById('inputTM').value) || 0;
+            const fletes = parseFloat(document.getElementById('inputFletes').value) || 0;
+            const cDirecto = tm * 400; const cOportunidad = tm * 290; const cFletes = fletes * 1300;
+            
+            document.getElementById('lossContable').textContent = '$' + cDirecto.toLocaleString('en-US');
+            document.getElementById('lossUtilidad').textContent = '$' + cOportunidad.toLocaleString('en-US');
+            document.getElementById('lossFletes').textContent = '$' + cFletes.toLocaleString('en-US');
+            document.getElementById('totalLoss').textContent = '$' + (cDirecto + cOportunidad + cFletes).toLocaleString('en-US');
+        }
+
+        // -- VARIABLES FINANCIERAS (Y1) --
+        const vols = { SF: 10000, CF: 5000, TW: 5000 };
+        const mermasActual = { SF: 3.9, CF: 5.6, TW: 8.7 };
+        const targetMerma = 3.7;
+        const perdidaSubproducto = 460; // ($660 inv - $200 vta)
+        const perdidaDescarte = 660;    // (1.8% fijo)
+        const descFijo = 1.8;
+
+        function calcLoss(vol, merma) {
+            return (vol * (merma/100) * perdidaSubproducto) + (vol * (descFijo/100) * perdidaDescarte);
+        }
+
+        window.onload = function() {
+            calculateCOPQ(); // Init simulador
+            
+            // 1. Gráfica de Mermas (Línea Base simple miniatura)
+            const ctxBase = document.getElementById('mermasBaselineChart').getContext('2d');
+            new Chart(ctxBase, {
+                type: 'bar',
+                data: {
+                    labels: ['SF', 'CF', 'TW'],
+                    datasets: [{
+                        data: [mermasActual.SF, mermasActual.CF, mermasActual.TW],
+                        backgroundColor: ['#008080', '#191970', '#FF4500'],
+                        borderRadius: 4,
+                        barThickness: 20
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false, plugins: { legend: { display: false } },
+                    scales: { y: { display: false, max: 10 }, x: { grid: { display: false }, ticks: { font: {size: 10} } } },
+                    animation: { duration: 2000 }
+                }
+            });
+
+            // 2. Gráfica Y1: Pérdidas en Dinero (Actual vs Meta 3.7%)
+            const lActSF = calcLoss(vols.SF, mermasActual.SF); const lMetaSF = calcLoss(vols.SF, targetMerma);
+            const lActCF = calcLoss(vols.CF, mermasActual.CF); const lMetaCF = calcLoss(vols.CF, targetMerma);
+            const lActTW = calcLoss(vols.TW, mermasActual.TW); const lMetaTW = calcLoss(vols.TW, targetMerma);
+
+            const ctxY1 = document.getElementById('y1MermaChart').getContext('2d');
+            new Chart(ctxY1, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        `Santa Fe\n(${mermasActual.SF}% ➔ 3.7%)`, 
+                        `Costa Firme\n(${mermasActual.CF}% ➔ 3.7%)`, 
+                        `Truwey\n(${mermasActual.TW}% ➔ 3.7%)`
+                    ],
+                    datasets: [
+                        { label: 'Pérdida Actual ($)', data: [lActSF, lActCF, lActTW], backgroundColor: '#FF4500', borderRadius: 4 },
+                        { label: 'Pérdida Meta 3.7% ($)', data: [lMetaSF, lMetaCF, lMetaTW], backgroundColor: '#20B2AA', borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: { callbacks: { label: (ctx) => ctx.dataset.label + ': $' + ctx.raw.toLocaleString('en-US',{maximumFractionDigits:0}) } }
+                    },
+                    scales: {
+                        y: { ticks: { callback: v => '$' + (v/1000) + 'k' }, grid: { color: '#f3f4f6' } },
+                        x: { ticks: { font: { weight: 'bold', size: 11 } }, grid: { display: false } }
+                    }
+                }
+            });
+
+            // 3. Gráfica Y2: Campanas de Gauss (Variación de Peso)
+            function normalPDF(x, mu, sigma) {
+                return (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mu)/sigma, 2));
+            }
+            
+            const labelsGauss = [];
+            const dataMala = []; // +-10g -> aprox sigma = 3.33
+            const dataBuena = []; // +-4g -> aprox sigma = 1.33
+            const dataLSL = [];  // Linea vertical en 975
+            const dataUSL = [];  // Linea vertical en 985
+            const dataMean = []; // Linea central en 980
+            
+            for(let i=960; i<=1000; i+=0.5) {
+                labelsGauss.push(i);
+                dataMala.push(normalPDF(i, 980, 3.33));
+                dataBuena.push(normalPDF(i, 980, 1.33));
+                dataLSL.push(i === 975 ? 0.4 : null); // LSL
+                dataUSL.push(i === 985 ? 0.4 : null); // USL
+                dataMean.push(i === 980 ? 0.4 : null); // Target
+            }
+
+            const ctxY2 = document.getElementById('y2GaussChart').getContext('2d');
+            new Chart(ctxY2, {
+                type: 'line',
+                data: {
+                    labels: labelsGauss,
+                    datasets: [
+                        {
+                            label: 'Actual (±10g)', data: dataMala, 
+                            borderColor: 'rgba(255, 69, 0, 1)', backgroundColor: 'rgba(255, 69, 0, 0.2)',
+                            fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2
+                        },
+                        {
+                            label: 'Objetivo (±4g)', data: dataBuena, 
+                            borderColor: 'rgba(32, 178, 170, 1)', backgroundColor: 'rgba(32, 178, 170, 0.4)',
+                            fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2
+                        },
+                        {
+                            label: 'LSL (975g)', data: dataLSL,
+                            type: 'bar', backgroundColor: '#dc2626', barThickness: 2
+                        },
+                        {
+                            label: 'USL (985g)', data: dataUSL,
+                            type: 'bar', backgroundColor: '#dc2626', barThickness: 2
+                        },
+                        {
+                            label: 'Target (980g)', data: dataMean,
+                            type: 'bar', backgroundColor: '#191970', barThickness: 2
+                        }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: { tooltip: { enabled: false } },
+                    scales: {
+                        y: { display: false, max: 0.35 },
+                        x: { 
+                            ticks: { 
+                                callback: function(val, index) { 
+                                    const label = labelsGauss[index];
+                                    if(label % 10 === 0) {
+                                        return label + 'g';
+                                    }
+                                    return ''; 
+                                },
+                                font: function(context) {
+                                    if (context.tick && context.tick.label === '980g') {
+                                        return { weight: 'bold', size: 14 };
+                                    }
+                                    return { weight: 'normal', size: 12 };
+                                },
+                                color: function(context) {
+                                    if (context.tick && context.tick.label === '980g') {
+                                        return '#191970'; 
+                                    }
+                                    return '#6b7280'; 
+                                }
+                            },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        };
+    </script>
+</body>
+</html>
